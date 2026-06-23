@@ -64,7 +64,7 @@ export default function AdminDashboard() {
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
         <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#3b82f6', padding: '12px', borderRadius: '12px' }}>
+          <div style={{ background: 'rgba(0, 100, 0, 0.2)', color: 'var(--primary-green)', padding: '12px', borderRadius: '12px' }}>
             <Users size={24} />
           </div>
           <div>
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#10b981', padding: '12px', borderRadius: '12px' }}>
+          <div style={{ background: 'rgba(255, 179, 0, 0.2)', color: 'var(--accent-gold)', padding: '12px', borderRadius: '12px' }}>
             <DollarSign size={24} />
           </div>
           <div>
@@ -84,7 +84,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ background: 'rgba(168, 85, 247, 0.2)', color: '#a855f7', padding: '12px', borderRadius: '12px' }}>
+          <div style={{ background: 'rgba(211, 47, 47, 0.2)', color: 'var(--accent-red)', padding: '12px', borderRadius: '12px' }}>
             <Activity size={24} />
           </div>
           <div>
@@ -115,8 +115,8 @@ export default function AdminDashboard() {
                     <td style={{ padding: '1rem 1.5rem', color: 'var(--text-muted)' }}>{u.email}</td>
                     <td style={{ padding: '1rem 1.5rem' }}>
                       <span style={{ 
-                        background: u.role === 'admin' ? 'rgba(168, 85, 247, 0.2)' : 'rgba(255,255,255,0.1)', 
-                        color: u.role === 'admin' ? '#a855f7' : 'var(--text-main)', 
+                        background: u.role === 'admin' ? 'rgba(211, 47, 47, 0.2)' : 'rgba(255,255,255,0.1)', 
+                        color: u.role === 'admin' ? 'var(--accent-red)' : 'var(--text-main)', 
                         padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem' 
                       }}>
                         {u.role.toUpperCase()}
@@ -152,7 +152,7 @@ export default function AdminDashboard() {
                     </td>
                     <td style={{ padding: '1rem 1.5rem' }}>
                       <span style={{ 
-                        color: tx.type === 'deposit' ? '#10b981' : '#ef4444',
+                        color: tx.type === 'deposit' ? 'var(--primary-green)' : 'var(--accent-red)',
                         textTransform: 'capitalize'
                       }}>
                         {tx.type}

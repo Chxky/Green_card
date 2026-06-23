@@ -70,7 +70,7 @@ export default function Dashboard() {
         <div>
           <h1 style={{ color: 'var(--primary-green)', margin: '0 0 0.5rem 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Coat_of_arms_of_Zimbabwe.svg/120px-Coat_of_arms_of_Zimbabwe.svg.png" alt="Coat of Arms" style={{ height: '40px' }} />
-            National Citizen Registry
+            Republic of Zimbabwe &mdash; National Identity Registry
           </h1>
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>Welcome back, {user?.name || 'Official'}</p>
         </div>
@@ -107,7 +107,7 @@ export default function Dashboard() {
 
           <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center' }}>
             <h3 style={{ margin: '0 0 1rem 0' }}>Issuer Tools</h3>
-            <Link to="/issue" className="btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', textDecoration: 'none', background: '#3b82f6' }}>
+            <Link to="/issue" className="btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'var(--accent-gold)', color: '#000' }}>
               <FileBadge size={20} /> Issue Credential
             </Link>
           </div>
@@ -117,7 +117,7 @@ export default function Dashboard() {
           <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center' }}>
             <h3 style={{ margin: '0 0 1rem 0' }}>Verification Portal</h3>
             <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Instantly verify a citizen's credential via USSD or QR code token.</p>
-            <Link to="/verify" className="btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', textDecoration: 'none', background: '#10b981' }}>
+            <Link to="/verify" className="btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', textDecoration: 'none', background: 'var(--accent-gold)', color: '#000' }}>
               <ShieldCheck size={20} /> Verify Credential
             </Link>
           </div>

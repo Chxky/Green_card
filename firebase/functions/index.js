@@ -128,12 +128,12 @@ exports.handleUSSD = functions.https.onRequest((req, res) => {
 
   if (text === "") {
     // Initial request
-    response = "CON Welcome to Green Card Digital ID\n";
+    response = "CON Republic of Zimbabwe - ID Bridge\n";
     response += "1. Generate Verification Code\n";
     response += "2. View Digital Identity Number (DIN)";
   } else if (text === "1") {
     // Business logic to get credentials
-    response = "CON Select Credential to Share:\n";
+    response = "CON Select Credential:\n";
     response += "1. National ID\n";
     response += "2. Driver's Licence\n";
     response += "3. Academic Certificate";
@@ -144,12 +144,12 @@ exports.handleUSSD = functions.https.onRequest((req, res) => {
     
     // In production, save this token to Firestore mapped to the selected credential
     
-    response = `END Your verification token is ${token}. Show this to the verifier. It expires in 5 minutes.`;
+    response = `END Your Govt verification token: ${token}. Valid for 5 min. Present to any authorised verifier.`;
     
     // TODO: Trigger SMS fallback if needed
   } else if (text === "2") {
     // Mock DIN retrieval
-    response = "END Your Green Card DIN is ZW123456789.";
+    response = "END Your ID Bridge DIN: ZW123456789. (Republic of Zimbabwe)";
   } else {
     response = "END Invalid option. Please try again.";
   }

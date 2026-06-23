@@ -1,8 +1,8 @@
 {
-  "name": "green-card",
+  "name": "id-bridge",
   "version": "0.1.0",
   "private": true,
-  "description": "Green Card project — MERN monorepo",
+  "description": "ID Bridge project — MERN monorepo",
   "workspaces": [
     "backend",
     "dashboard",

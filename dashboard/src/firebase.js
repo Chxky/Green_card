@@ -6,9 +6,9 @@ import { getFunctions } from 'firebase/functions';
 // TODO: Replace with actual Firebase config from Firebase Console
 const firebaseConfig = {
   apiKey: "AIzaSyDummyKeyForMockingOnly123456789",
-  authDomain: "greencard-zw.firebaseapp.com",
-  projectId: "greencard-zw",
-  storageBucket: "greencard-zw.appspot.com",
+  authDomain: "idbridge-zw.firebaseapp.com",
+  projectId: "idbridge-zw",
+  storageBucket: "idbridge-zw.appspot.com",
   messagingSenderId: "123456789012",
   appId: "1:123456789012:web:abcdef1234567890"
 };

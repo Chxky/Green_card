@@ -1,15 +1,14 @@
 import React from 'react';
 import { formatCurrency, formatCardNumber } from '@workspace/wallet';
-import { ShieldCheck, Coins } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 export default function ZiGSubsidyCard({ wallet }) {
-  // Use ZiG (Zimbabwe Gold) as currency
   const formattedBalance = wallet?.balance ? formatCurrency(wallet.balance).replace('$', 'ZiG ') : 'ZiG 0.00';
   const displayCardNumber = wallet?.cardNumber ? formatCardNumber(wallet.cardNumber) : '**** **** **** ****';
 
   return (
     <div style={{
-      background: 'linear-gradient(135deg, #006400 0%, #004b00 100%)', // Deep Green
+      background: 'linear-gradient(135deg, #006400 0%, #004b00 100%)',
       borderRadius: '20px',
       padding: '2rem',
       color: 'white',
@@ -21,21 +20,27 @@ export default function ZiGSubsidyCard({ wallet }) {
       flexDirection: 'column',
       justifyContent: 'space-between'
     }}>
-      {/* Abstract background shapes */}
       <div style={{ position: 'absolute', top: '-50px', right: '-50px', width: '150px', height: '150px', borderRadius: '50%', background: 'rgba(255, 179, 0, 0.15)' }} />
       <div style={{ position: 'absolute', bottom: '-20px', left: '-20px', width: '100px', height: '100px', borderRadius: '50%', background: 'rgba(211, 47, 47, 0.15)' }} />
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
-        <div>
-          <p style={{ margin: 0, fontSize: '0.9rem', opacity: 0.8, textTransform: 'uppercase', letterSpacing: '1px' }}>Govt Subsidy Wallet</p>
-          <h2 style={{ margin: '0.5rem 0 0 0', fontSize: '2.5rem', fontWeight: 'bold', color: '#FFB300' }}>
-            {formattedBalance}
-          </h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Coat_of_arms_of_Zimbabwe.svg/120px-Coat_of_arms_of_Zimbabwe.svg.png"
+            alt="Coat of Arms"
+            style={{ height: '36px', opacity: 0.9 }}
+          />
+          <div>
+            <p style={{ margin: 0, fontSize: '0.8rem', opacity: 0.8, textTransform: 'uppercase', letterSpacing: '1px' }}>Republic of Zimbabwe</p>
+            <p style={{ margin: 0, fontSize: '0.7rem', opacity: 0.7 }}>National Subsidy Wallet</p>
+          </div>
         </div>
-        <Coins size={32} color="#FFB300" />
       </div>
 
-      <div style={{ position: 'relative', zIndex: 1, marginTop: '2rem' }}>
+      <div style={{ position: 'relative', zIndex: 1, marginTop: '1rem' }}>
+        <h2 style={{ margin: '0 0 0.25rem 0', fontSize: '2.5rem', fontWeight: 'bold', color: '#FFB300' }}>
+          {formattedBalance}
+        </h2>
         <p style={{ margin: '0 0 1rem 0', fontSize: '1.2rem', letterSpacing: '2px', fontFamily: 'monospace', opacity: 0.9 }}>
           {displayCardNumber}
         </p>

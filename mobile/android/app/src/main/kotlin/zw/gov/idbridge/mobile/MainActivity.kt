@@ -1,4 +1,4 @@
-package zw.gov.greencard.mobile
+package zw.gov.idbridge.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const User = require('./src/models/User');
 
 async function promoteFirstUser() {
-  await mongoose.connect('mongodb://localhost:27017/green-card');
+  await mongoose.connect('mongodb://localhost:27017/id-bridge');
   const user = await User.findOne();
   if (user) {
     user.role = 'admin';

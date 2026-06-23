@@ -1,10 +1,11 @@
 :root {
   --bg-dark: #f8fafc;
   --bg-card: rgba(255, 255, 255, 0.95);
-  --primary-green: #006400; /* Deep Independence Green */
+  --primary-green: #006400;
   --primary-hover: #004b00;
-  --accent-gold: #FFB300; /* Rich Gold */
+  --accent-gold: #FFB300;
   --accent-red: #D32F2F;
+  --accent-black: #1a1a1a;
   --text-main: #0f172a;
   --text-muted: #475569;
   --border-color: rgba(0, 0, 0, 0.1);
@@ -25,6 +26,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  border-top: 4px solid;
+  border-image: linear-gradient(90deg, #006400 0%, #FFC000 25%, #D32F2F 50%, #1a1a1a 75%, #006400 100%) 1;
 }
 
 #root {

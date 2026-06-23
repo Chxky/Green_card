@@ -4,7 +4,6 @@ import 'qr_screen.dart';
 class VaultScreen extends StatelessWidget {
   const VaultScreen({super.key});
 
-  // Mock data representing local sqflite offline cache
   final List<Map<String, String>> credentials = const [
     {
       "id": "1",
@@ -36,13 +35,13 @@ class VaultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Vault', style: TextStyle(color: Color(0xFF10b981), fontWeight: FontWeight.bold)),
+        title: const Text('My Credential Vault', style: TextStyle(color: Color(0xFFFFB300), fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.sync, color: Colors.white),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Syncing with ledger...')),
+                const SnackBar(content: Text('Syncing with national ledger...')),
               );
             },
           )
@@ -62,10 +61,10 @@ class VaultScreen extends StatelessWidget {
               leading: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10b981).withOpacity(0.2),
+                  color: const Color(0xFFFFB300).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.badge, color: Color(0xFF10b981)),
+                child: const Icon(Icons.badge, color: Color(0xFFFFB300)),
               ),
               title: Text(cred['title']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               subtitle: Padding(
@@ -73,7 +72,13 @@ class VaultScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(cred['issuer']!, style: const TextStyle(color: Colors.grey)),
+                    Row(
+                      children: [
+                        const Icon(Icons.check_circle, size: 12, color: Color(0xFFFFB300)),
+                        const SizedBox(width: 4),
+                        Text(cred['issuer']!, style: const TextStyle(color: Colors.grey)),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     Text('Issued: ${cred['date']}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
                   ],
@@ -81,8 +86,8 @@ class VaultScreen extends StatelessWidget {
               ),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF10b981),
-                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0xFFFFB300),
+                  foregroundColor: Colors.black,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
                 onPressed: () {

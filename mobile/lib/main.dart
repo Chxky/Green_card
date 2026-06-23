@@ -2,29 +2,34 @@ import 'package:flutter/material.dart';
 import 'vault_screen.dart';
 
 void main() {
-  runApp(const GreenCardApp());
+  runApp(const IdBridgeApp());
 }
 
-class GreenCardApp extends StatelessWidget {
-  const GreenCardApp({super.key});
+class IdBridgeApp extends StatelessWidget {
+  const IdBridgeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Green Card',
+      title: 'ID Bridge ZW',
       theme: ThemeData(
         brightness: Brightness.light,
-        primaryColor: const Color(0xFF006400), // Deep Independence Green
+        primaryColor: const Color(0xFF006400),
         scaffoldBackgroundColor: const Color(0xFFf8fafc),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF006400),
           foregroundColor: Colors.white,
           elevation: 0,
+          centerTitle: true,
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          selectedItemColor: Color(0xFFFFB300), // Gold
+          selectedItemColor: Color(0xFFFFB300),
           unselectedItemColor: Colors.white54,
           backgroundColor: Color(0xFF006400),
+        ),
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFF006400),
+          secondary: Color(0xFFFFB300),
         ),
       ),
       home: const MainNavigation(),

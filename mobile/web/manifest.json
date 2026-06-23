@@ -1,11 +1,11 @@
 {
-    "name": "mobile",
-    "short_name": "mobile",
+    "name": "ID Bridge — Republic of Zimbabwe National Digital Identity",
+    "short_name": "ID Bridge ZW",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#006400",
+    "theme_color": "#006400",
+    "description": "Republic of Zimbabwe — Secure digital identity and credential vault platform.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
