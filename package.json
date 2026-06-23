@@ -1,0 +1,25 @@
+{
+  "name": "green-card",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Green Card project — MERN monorepo",
+  "workspaces": [
+    "backend",
+    "dashboard",
+    "wallet"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:dashboard\"",
+    "dev:backend": "npm run dev -w backend",
+    "dev:dashboard": "npm run dev -w dashboard",
+    "build": "npm run build -w backend && npm run build -w dashboard",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "format": "prettier --write .",
+    "start": "npm run start -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5"
+  }
+}
