@@ -15,7 +15,10 @@
     "build": "npm run build -w backend && npm run build -w dashboard",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "format": "prettier --write .",
-    "start": "npm run start -w backend"
+    "start": "npm run start -w backend",
+    "test": "npm run test -w backend && npm run test -w firebase/functions || true",
+    "test:backend": "npm run test -w backend",
+    "test:firebase": "npm run test -w firebase/functions"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",

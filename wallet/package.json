@@ -2,7 +2,14 @@
   "name": "wallet",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "main": "src/index.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "require": "./src/index.cjs"
+    }
+  },
   "scripts": {
     "test": "echo \"No tests yet\""
   }

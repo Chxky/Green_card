@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:qr_flutter/qr_flutter.dart';
 
 class QRScreen extends StatelessWidget {
   final String credentialTitle;
@@ -7,6 +9,13 @@ class QRScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final verificationToken = DateTime.now().millisecondsSinceEpoch.toString();
+    final qrData = json.encode({
+      "v": verificationToken,
+      "t": credentialTitle,
+      "ts": DateTime.now().toIso8601String(),
+    });
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Share Credential'),
@@ -30,12 +39,11 @@ class QRScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Present this code to an authorised verifier.',
+                'Present this QR code to an authorised verifier.',
                 style: TextStyle(color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 40),
-
               Container(
                 width: 250,
                 height: 250,
@@ -44,11 +52,23 @@ class QRScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFFFB300), width: 2),
                 ),
-                child: const Center(
-                  child: Icon(Icons.qr_code_2, size: 200, color: Color(0xFF006400)),
+                child: Center(
+                  child: QrImageView(
+                    data: qrData,
+                    version: QrVersions.auto,
+                    size: 220,
+                    backgroundColor: Colors.white,
+                    eyeStyle: const QrEyeStyle(
+                      eyeShape: QrEyeShape.square,
+                      color: Color(0xFF006400),
+                    ),
+                    dataModuleStyle: const QrDataModuleStyle(
+                      dataModuleShape: QrDataModuleShape.square,
+                      color: Color(0xFF006400),
+                    ),
+                  ),
                 ),
               ),
-
               const SizedBox(height: 40),
               const Text(
                 'Short Code (USSD/SMS)',
@@ -62,9 +82,9 @@ class QRScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: const Color(0xFFFFB300), width: 1),
                 ),
-                child: const Text(
-                  'A1B2C3',
-                  style: TextStyle(fontSize: 32, letterSpacing: 8, fontWeight: FontWeight.bold, color: Color(0xFFFFB300)),
+                child: Text(
+                  verificationToken.substring(verificationToken.length - 6).toUpperCase(),
+                  style: const TextStyle(fontSize: 32, letterSpacing: 8, fontWeight: FontWeight.bold, color: Color(0xFFFFB300)),
                 ),
               ),
             ],

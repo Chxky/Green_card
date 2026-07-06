@@ -1,7 +1,6 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useContext } from 'react';
 import { AuthContext } from './context/AuthContext';
-
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -9,25 +8,34 @@ import AdminDashboard from './pages/AdminDashboard';
 import EnrolCitizen from './pages/EnrolCitizen';
 import IssueCredential from './pages/IssueCredential';
 import VerifyCredential from './pages/VerifyCredential';
+import SecurityDashboard from './pages/SecurityDashboard';
+import ErrorBoundary from './components/ErrorBoundary';
+import LoadingScreen from './components/LoadingScreen';
 
-function App() {
+function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useContext(AuthContext);
-
-  if (loading) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading...</div>;
-  }
-
-  return (
-    <Routes>
-      <Route path="/login" element={<Navigate to="/" />} />
-      <Route path="/register" element={<Navigate to="/" />} />
-      <Route path="/" element={<Dashboard />} />
-      <Route path="/admin" element={<AdminDashboard />} />
-      <Route path="/enrol" element={<EnrolCitizen />} />
-      <Route path="/issue" element={<IssueCredential />} />
-      <Route path="/verify" element={<VerifyCredential />} />
-    </Routes>
-  );
+  if (loading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/" replace />;
+  return children;
 }
 
-export default App;
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/enrol" element={<ProtectedRoute><EnrolCitizen /></ProtectedRoute>} />
+          <Route path="/issue" element={<ProtectedRoute><IssueCredential /></ProtectedRoute>} />
+          <Route path="/verify" element={<ProtectedRoute><VerifyCredential /></ProtectedRoute>} />
+          <Route path="/security" element={<ProtectedRoute><SecurityDashboard /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ErrorBoundary>
+  );
+}

@@ -3,10 +3,10 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Wallet = require('../models/Wallet');
-const { generateCardNumber, generateCVV } = require('wallet/src/index'); // We'll update the wallet module later
+const { generateCardNumber, generateCVV } = require('wallet');
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Register User
 router.post('/register', async (req, res) => {

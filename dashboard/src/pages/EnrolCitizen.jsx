@@ -1,98 +1,116 @@
-import { useState } from 'react';
-import { functions } from '../firebase';
-import { httpsCallable } from 'firebase/functions';
-import { UserPlus, Fingerprint, Camera } from 'lucide-react';
+import { useState, useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
+import Navbar from '../components/Navbar';
+import { Fingerprint, Shield, User, Calendar, Users, CheckCircle, AlertTriangle, Loader } from 'lucide-react';
+import { apiEnrol } from '../api';
 
 export default function EnrolCitizen() {
-  const [formData, setFormData] = useState({
-    nationalId: '', fullName: '', dateOfBirth: '', phoneNumber: ''
-  });
-  const [status, setStatus] = useState({ loading: false, success: '', error: '' });
+  const { isDemo } = useContext(AuthContext);
+  const [form, setForm] = useState({ name: '', dob: '', idNumber: '', district: '', phone: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(null);
+  const [error, setError] = useState('');
 
-  const enrolCitizenFn = httpsCallable(functions, 'enrolCitizen');
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus({ loading: true, success: '', error: '' });
+    setError('');
+    setSubmitting(true);
+    setSuccess(null);
+
+    if (isDemo) {
+      await new Promise(r => setTimeout(r, 1500));
+      setSuccess(`Citizen ${form.name} enrolled successfully. Reference: DEMO-${Date.now().toString(36).toUpperCase()}`);
+      setForm({ name: '', dob: '', idNumber: '', district: '', phone: '' });
+      setSubmitting(false);
+      return;
+    }
+
     try {
-      // Mock biometric hash for the MVP
-      const biometricHash = "a4c28f9e...mockhash"; 
-      
-      const res = await enrolCitizenFn({ ...formData, biometricHash });
-      setStatus({ loading: false, success: `Success! Citizen enrolled. DIN: ${res.data.din}`, error: '' });
-      setFormData({ nationalId: '', fullName: '', dateOfBirth: '', phoneNumber: '' });
+      const data = await apiEnrol(form);
+      setSuccess(`Citizen ${form.name} enrolled. Reference: ${data.id}`);
+      setForm({ name: '', dob: '', idNumber: '', district: '', phone: '' });
     } catch (err) {
-      setStatus({ loading: false, success: '', error: err.message });
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="container">
-      <header style={{ marginBottom: '2rem' }}>
-        <h1 style={{ color: 'var(--primary-green)', margin: 0 }}>Enrol Citizen</h1>
-        <p style={{ margin: 0, color: 'var(--text-muted)' }}>Capture demographics and biometrics</p>
-      </header>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Navbar />
+      <main className="container" style={{ flex: 1, paddingTop: '1.5rem', maxWidth: '720px' }}>
+        <div className="animate-fade-in-up" style={{ marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(0,100,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Fingerprint size={24} style={{ color: 'var(--primary-green)' }} />
+            </div>
+            <div>
+              <h1 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: '#0f172a' }}>Enrol Citizen</h1>
+              <p style={{ margin: '2px 0 0 0', color: '#64748b', fontSize: '0.85rem' }}>Register a citizen in the National Digital Identity System</p>
+            </div>
+          </div>
+        </div>
 
-      <div className="glass-panel" style={{ padding: '2rem', maxWidth: '600px' }}>
-        {status.error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{status.error}</div>}
-        {status.success && <div style={{ color: '#10b981', marginBottom: '1rem' }}>{status.success}</div>}
-        
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div className="glass-panel animate-fade-in-up" style={{ padding: '2rem', animationDelay: '0.1s' }}>
+          {success && (
+            <div style={{ padding: '14px', borderRadius: '8px', background: 'rgba(0,100,0,0.08)', border: '1px solid rgba(0,100,0,0.2)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--primary-green)' }}>
+              <CheckCircle size={18} style={{ flexShrink: 0 }} />
+              <span style={{ fontSize: '0.85rem' }}>{success}</span>
+            </div>
+          )}
+          {error && (
+            <div style={{ padding: '14px', borderRadius: '8px', background: 'rgba(211,47,47,0.08)', border: '1px solid rgba(211,47,47,0.2)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '10px', color: '#b91c1c', fontSize: '0.85rem' }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0 }} /> {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', '@media (max-width: 500px)': { gridTemplateColumns: '1fr' } }}>
+              <div>
+                <label className="input-label">Full Name</label>
+                <input name="name" type="text" className="input-field" value={form.name} onChange={handleChange} required placeholder="e.g. Tanaka Moyo" />
+              </div>
+              <div>
+                <label className="input-label">Date of Birth</label>
+                <input name="dob" type="date" className="input-field" value={form.dob} onChange={handleChange} required />
+              </div>
+              <div>
+                <label className="input-label">National ID Number</label>
+                <input name="idNumber" type="text" className="input-field" value={form.idNumber} onChange={handleChange} required placeholder="e.g. 63-123456A-78" />
+              </div>
+              <div>
+                <label className="input-label">District</label>
+                <input name="district" type="text" className="input-field" value={form.district} onChange={handleChange} required placeholder="e.g. Harare" />
+              </div>
+            </div>
+            <div>
+              <label className="input-label">Phone Number</label>
+              <input name="phone" type="tel" className="input-field" value={form.phone} onChange={handleChange} required placeholder="+263 77 123 4567" />
+            </div>
+
+            <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+              <button type="button" className="btn btn-ghost" onClick={() => setForm({ name: '', dob: '', idNumber: '', district: '', phone: '' })}>Reset</button>
+              <button type="submit" disabled={submitting} className="btn btn-primary" style={{ minWidth: '160px' }}>
+                {submitting ? <><Loader size={16} style={{ animation: 'spin 0.8s linear infinite' }} /> Processing...</> : <><Fingerprint size={16} /> Enrol Citizen</>}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Security Note */}
+        <div className="animate-fade-in-up glass-panel" style={{ marginTop: '1rem', padding: '1rem', display: 'flex', alignItems: 'center', gap: '12px', animationDelay: '0.2s' }}>
+          <Shield size={18} style={{ color: '#059669', flexShrink: 0 }} />
           <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>National ID Number</label>
-            <input 
-              type="text" required 
-              value={formData.nationalId} onChange={e => setFormData({...formData, nationalId: e.target.value})}
-              style={{ width: '100%', padding: '0.8rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', color: 'white', borderRadius: '8px' }}
-              placeholder="e.g. 63-1234567A89"
-            />
+            <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>
+              <strong style={{ color: '#0f172a' }}>Encryption Notice:</strong> All PII is encrypted at rest using AES-256-GCM with per-record keys. Biometric data is hashed with SHA-3-256 + unique salt.
+            </p>
           </div>
-          
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Full Name</label>
-            <input 
-              type="text" required 
-              value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})}
-              style={{ width: '100%', padding: '0.8rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', color: 'white', borderRadius: '8px' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Date of Birth</label>
-              <input 
-                type="date" required 
-                value={formData.dateOfBirth} onChange={e => setFormData({...formData, dateOfBirth: e.target.value})}
-                style={{ width: '100%', padding: '0.8rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', color: 'white', borderRadius: '8px' }}
-              />
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Phone Number</label>
-              <input 
-                type="tel" required 
-                value={formData.phoneNumber} onChange={e => setFormData({...formData, phoneNumber: e.target.value})}
-                style={{ width: '100%', padding: '0.8rem', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', color: 'white', borderRadius: '8px' }}
-                placeholder="+263..."
-              />
-            </div>
-          </div>
-
-          {/* Biometrics Stub */}
-          <div style={{ border: '1px dashed var(--border-color)', padding: '1.5rem', borderRadius: '8px', textAlign: 'center', background: 'rgba(255,255,255,0.02)' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', marginBottom: '1rem' }}>
-              <div style={{ color: 'var(--text-muted)' }}><Fingerprint size={48} /><p>Fingerprint</p></div>
-              <div style={{ color: 'var(--text-muted)' }}><Camera size={48} /><p>Facial Scan</p></div>
-            </div>
-            <button type="button" className="btn-primary" style={{ background: 'transparent', border: '1px solid var(--primary-green)' }}>
-              Capture Biometrics (Mock)
-            </button>
-          </div>
-
-          <button type="submit" disabled={status.loading} className="btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
-            <UserPlus size={18} /> {status.loading ? 'Enrolling...' : 'Enrol Citizen'}
-          </button>
-        </form>
-      </div>
+        </div>
+      </main>
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

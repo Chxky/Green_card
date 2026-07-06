@@ -1,13 +1,12 @@
-const generateCardNumber = () => {
-  let cardNumber = '4'; // Visa
+export const generateCardNumber = () => {
+  let cardNumber = '4';
   for (let i = 0; i < 15; i++) {
     cardNumber += Math.floor(Math.random() * 10).toString();
   }
-  // formatted
   return cardNumber.match(/.{1,4}/g).join(' ');
 };
 
-const generateCVV = () => {
+export const generateCVV = () => {
   let cvv = '';
   for (let i = 0; i < 3; i++) {
     cvv += Math.floor(Math.random() * 10).toString();
@@ -15,17 +14,15 @@ const generateCVV = () => {
   return cvv;
 };
 
-const formatCurrency = (amount) => {
+export const formatCardNumber = (cardNumber) => {
+  if (!cardNumber) return '**** **** **** ****';
+  const cleaned = cardNumber.replace(/\s+/g, '');
+  return cleaned.match(/.{1,4}/g)?.join(' ') || cleaned;
+};
+
+export const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
   }).format(amount);
-};
-
-module.exports = {
-  name: 'wallet',
-  version: '0.1.0',
-  generateCardNumber,
-  generateCVV,
-  formatCurrency
 };

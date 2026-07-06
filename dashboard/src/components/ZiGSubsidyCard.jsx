@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatCurrency, formatCardNumber } from '@workspace/wallet';
+import { formatCurrency, formatCardNumber } from 'wallet';
 import { ShieldCheck } from 'lucide-react';
 
 export default function ZiGSubsidyCard({ wallet }) {

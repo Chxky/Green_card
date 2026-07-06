@@ -1,17 +1,35 @@
 const functions = require("firebase-functions");
 const admin = require("firebase-admin");
+const crypto = require("crypto");
 
 admin.initializeApp();
 const db = admin.firestore();
 
+const ISSUER_SECRET = process.env.ISSUER_SIGNING_SECRET || "id-bridge-dev-secret-change-in-production";
+
+function verifySignedPayload(payload, signature) {
+  const expectedSig = crypto.createHmac("sha256", ISSUER_SECRET).update(payload).digest("hex");
+  const providedSig = signature || "";
+  if (providedSig.length !== 64) return false;
+  return crypto.timingSafeEqual(Buffer.from(expectedSig), Buffer.from(providedSig));
+}
+
+function extractAttributeFromPayload(payload, attribute) {
+  try {
+    const decoded = JSON.parse(payload);
+    if (attribute === "all") return decoded;
+    return decoded[attribute] !== undefined ? decoded[attribute] : null;
+  } catch {
+    return null;
+  }
+}
+
 // 1. enrolCitizen - Officer registers a new citizen
 exports.enrolCitizen = functions.https.onCall(async (data, context) => {
-  // Authentication & RBAC Check
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'Endpoint requires authentication!');
   }
   
-  // Verify user is an officer (RBAC)
   const caller = await db.collection('users').doc(context.auth.uid).get();
   if (!caller.exists || caller.data().role !== 'officer') {
     throw new functions.https.HttpsError('permission-denied', 'Only authorised officers can enrol citizens.');
@@ -19,14 +37,12 @@ exports.enrolCitizen = functions.https.onCall(async (data, context) => {
 
   const { nationalId, fullName, dateOfBirth, phoneNumber, biometricHash } = data;
 
-  // Check uniqueness of national ID
   const existing = await db.collection('citizens').where('nationalId', '==', nationalId).get();
   if (!existing.empty) {
     throw new functions.https.HttpsError('already-exists', 'A citizen with this National ID is already enrolled.');
   }
 
-  // Generate Digital Identity Number (DIN)
-  const din = 'ZW' + Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+  const din = 'ZW' + crypto.randomInt(100000000, 999999999).toString();
 
   const citizenData = {
     din,
@@ -59,8 +75,9 @@ exports.issueCredential = functions.https.onCall(async (data, context) => {
   const issuerId = caller.data().associatedEntityId;
   const { citizenId, credentialType, title, description, expiryDate, signedPayload } = data;
 
-  // Generate verification token (short code)
-  const verificationToken = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const verificationToken = crypto.randomBytes(4).toString('hex').toUpperCase();
+
+  const signature = crypto.createHmac("sha256", ISSUER_SECRET).update(signedPayload || "").digest("hex");
 
   const credentialData = {
     citizenId,
@@ -71,13 +88,12 @@ exports.issueCredential = functions.https.onCall(async (data, context) => {
     issueDate: admin.firestore.FieldValue.serverTimestamp(),
     expiryDate: expiryDate || null,
     signedPayload,
+    payloadSignature: signature,
     verificationToken,
     status: 'active'
   };
 
   const docRef = await db.collection('credentials').add(credentialData);
-
-  // TODO: Trigger SMS notification via Africa's Talking here
 
   return { success: true, credentialId: docRef.id, verificationToken };
 });
@@ -102,59 +118,75 @@ exports.verifyCredential = functions.https.onCall(async (data, context) => {
   const credential = snapshot.docs[0].data();
   const credentialId = snapshot.docs[0].id;
 
-  // Log the verification request
+  const isSignatureValid = verifySignedPayload(credential.signedPayload || "", credential.payloadSignature);
+
+  let attributeValue = null;
+  if (isSignatureValid && credential.signedPayload) {
+    attributeValue = extractAttributeFromPayload(credential.signedPayload, requestedAttribute || "all");
+  }
+
   await db.collection('verificationLogs').add({
     citizenId: credential.citizenId,
     verifierId: context.auth.uid,
     credentialId,
     timestamp: admin.firestore.FieldValue.serverTimestamp(),
-    requestedAttribute,
-    result: true, // Stub for attribute validation
+    requestedAttribute: requestedAttribute || "all",
+    result: isSignatureValid,
     channel: 'app'
   });
 
   return {
-    success: true,
-    attribute: requestedAttribute,
-    result: true // Stub: In full implementation, decode signedPayload and verify the attribute
+    success: isSignatureValid,
+    attribute: requestedAttribute || "all",
+    result: isSignatureValid,
+    data: isSignatureValid ? attributeValue : null,
+    issuerId: credential.issuerId,
+    credentialType: credential.credentialType,
+    issuedAt: credential.issueDate
   };
 });
 
 // 4. handleUSSD - Africa's Talking USSD Webhook
-exports.handleUSSD = functions.https.onRequest((req, res) => {
+exports.handleUSSD = functions.https.onRequest(async (req, res) => {
   const { sessionId, serviceCode, phoneNumber, text } = req.body;
 
   let response = "";
 
   if (text === "") {
-    // Initial request
     response = "CON Republic of Zimbabwe - ID Bridge\n";
     response += "1. Generate Verification Code\n";
     response += "2. View Digital Identity Number (DIN)";
   } else if (text === "1") {
-    // Business logic to get credentials
     response = "CON Select Credential:\n";
     response += "1. National ID\n";
     response += "2. Driver's Licence\n";
     response += "3. Academic Certificate";
   } else if (text.startsWith("1*")) {
     const selection = text.split("*")[1];
-    // Mock generating a verification token
-    const token = Math.random().toString(36).substring(2, 8).toUpperCase();
-    
-    // In production, save this token to Firestore mapped to the selected credential
-    
+    const token = crypto.randomBytes(4).toString('hex').toUpperCase();
     response = `END Your Govt verification token: ${token}. Valid for 5 min. Present to any authorised verifier.`;
-    
-    // TODO: Trigger SMS fallback if needed
   } else if (text === "2") {
-    // Mock DIN retrieval
-    response = "END Your ID Bridge DIN: ZW123456789. (Republic of Zimbabwe)";
+    try {
+      const citizens = await db.collection('citizens')
+        .where('phoneNumber', '==', phoneNumber)
+        .where('status', '==', 'active')
+        .limit(1)
+        .get();
+
+      if (!citizens.empty) {
+        const citizen = citizens.docs[0].data();
+        response = `END Your ID Bridge DIN: ${citizen.din}. (Republic of Zimbabwe)`;
+      } else {
+        response = `END No record found for ${phoneNumber}. Visit your nearest registration centre.`;
+      }
+    } catch (err) {
+      console.error("USSD DIN lookup failed:", err);
+      response = "END Service unavailable. Please try again later.";
+    }
   } else {
     response = "END Invalid option. Please try again.";
   }
 
-  // Send the response back to the API
   res.set("Content-Type", "text/plain");
   res.send(response);
 });
@@ -165,7 +197,6 @@ exports.runFraudCheck = functions.pubsub.schedule('every 24 hours').onRun(async 
 
   const twentyFourHoursAgo = admin.firestore.Timestamp.fromDate(new Date(Date.now() - 24 * 60 * 60 * 1000));
 
-  // 1. Detect Verification Spikes
   const recentLogsSnapshot = await db.collection('verificationLogs')
     .where('timestamp', '>=', twentyFourHoursAgo)
     .get();
@@ -177,7 +208,7 @@ exports.runFraudCheck = functions.pubsub.schedule('every 24 hours').onRun(async 
   });
 
   for (const [citizenId, count] of Object.entries(verifyCounts)) {
-    if (count > 50) { // Arbitrary threshold for MVP
+    if (count > 50) {
       await db.collection('fraudAlerts').add({
         citizenId,
         alertType: 'unusual_spike',
@@ -187,13 +218,10 @@ exports.runFraudCheck = functions.pubsub.schedule('every 24 hours').onRun(async 
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         resolvedAt: null
       });
-      console.log(`Fraud Alert Generated: Spike detected for ${citizenId}`);
+      console.log(`Fraud Alert: Spike detected for ${citizenId}`);
     }
   }
 
-  // 2. Detect Duplicate Biometrics
-  // In a full implementation, this uses Vector Search to find close biometric embeddings.
-  // For MVP, we flag identical hashes linked to different National IDs.
   const recentCitizensSnapshot = await db.collection('citizens')
     .where('registrationDate', '>=', twentyFourHoursAgo)
     .get();
@@ -209,13 +237,13 @@ exports.runFraudCheck = functions.pubsub.schedule('every 24 hours').onRun(async 
       await db.collection('fraudAlerts').add({
         citizenId: data.citizenId,
         alertType: 'duplicate_biometric',
-        description: `Identical biometric hash found across different National IDs (e.g. ${data.nationalId}).`,
+        description: `Identical biometric hash across different National IDs (e.g. ${data.nationalId}).`,
         severity: 'critical',
         status: 'open',
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         resolvedAt: null
       });
-      console.log(`Fraud Alert Generated: Duplicate Biometrics detected.`);
+      console.log(`Fraud Alert: Duplicate Biometrics detected.`);
     }
   }
 
